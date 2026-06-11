@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecciones hacia la práctica docente</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #29abe2;
+    --celeste: #c5e8fd;
+    --marino: #132c4f;
+    --blanco: #fcfdfe;
+    --azul-suave: #e8f6fe;
+    --texto: #3a5070;
+    --azul-medio: #1a7eb8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--blanco); color: var(--marino); }
+
+  .slides-wrapper { width: 100%; height: 100vh; overflow: hidden; }
+  .slides-track { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.77,0,0.175,1); }
+  .slide { min-width: 100%; height: 100%; overflow-y: auto; }
+  .slide-inner {
+    min-height: calc(100% - 60px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 3.5rem 3rem 5.5rem;
+    max-width: 860px; margin: 0 auto; width: 100%;
+  }
+
+  /* NAV */
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--blanco); border-top: 1.5px solid var(--celeste);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 2rem; z-index: 100; gap: 1rem;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 9px 22px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+    min-width: 110px; justify-content: center;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .nav-center { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .slide-title-nav { font-size: 0.78rem; font-weight: 600; color: var(--azul); text-align: center; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--celeste); cursor: pointer; border: none; padding: 0; transition: all 0.25s; }
+  .dot.active { background: var(--azul); width: 22px; border-radius: 100px; }
+  .prog-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--azul); z-index: 200; transition: width 0.4s ease; }
+
+  /* TIPOGRAFÍA */
+  .slide-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--azul); margin-bottom: 1.25rem;
+  }
+  .slide-label::before { content: ''; width: 28px; height: 2px; background: var(--azul); border-radius: 2px; display: block; }
+  .slide-title { font-family: 'DM Serif Display', serif; font-size: clamp(1.9rem,4vw,2.9rem); color: var(--marino); line-height: 1.15; margin-bottom: 1.4rem; }
+  .slide-title em { color: var(--azul); font-style: italic; }
+  .body-text { font-size: 1.05rem; line-height: 1.85; color: var(--texto); margin-bottom: 1.2rem; }
+  .body-text strong { color: var(--marino); font-weight: 600; }
+
+  /* PORTADA */
+  .s0 { background: var(--azul-suave); }
+  .portada-tag {
+    display: inline-block; background: var(--celeste); color: var(--azul-medio);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 100px; border: 1px solid rgba(41,171,226,0.3); margin-bottom: 2rem;
+  }
+  .portada-title { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,4rem); color: var(--marino); line-height: 1.08; margin-bottom: 1.5rem; }
+  .portada-title em { color: var(--azul); font-style: italic; }
+  .portada-sub { font-size: 1.05rem; color: var(--texto); max-width: 560px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .portada-toc { display: flex; flex-direction: column; gap: 10px; }
+  .toc-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 12px; padding: 0.75rem 1.1rem;
+    cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .toc-item:hover { border-color: var(--azul); background: var(--celeste); }
+  .toc-num {
+    font-size: 0.68rem; font-weight: 700; color: var(--azul-medio);
+    background: var(--celeste); min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s;
+  }
+  .toc-item:hover .toc-num { background: var(--azul); color: #fff; }
+  .toc-text { font-size: 0.88rem; font-weight: 500; color: var(--marino); }
+
+  /* SLIDE 1 — niveles en paralelo */
+  .s1 { background: var(--blanco); }
+  .levels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 0.5rem; }
+  @media(max-width:560px){ .levels-grid { grid-template-columns: 1fr; } }
+  .level-block { border-radius: 18px; border: 1.5px solid var(--celeste); overflow: hidden; }
+  .level-header {
+    padding: 1rem 1.25rem; display: flex; align-items: center; gap: 10px;
+  }
+  .level-header.primaria { background: var(--azul-suave); border-bottom: 1.5px solid var(--celeste); }
+  .level-header.secundaria { background: var(--celeste); border-bottom: 1.5px solid rgba(41,171,226,0.35); }
+  .level-icon { font-size: 1.5rem; }
+  .level-title { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--marino); }
+  .level-body { padding: 1rem 1.25rem; background: var(--blanco); display: flex; flex-direction: column; gap: 8px; }
+  .level-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.88rem; line-height: 1.6; color: var(--texto);
+  }
+  .level-dot {
+    width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem; color: var(--azul); font-weight: 700; margin-top: 2px;
+  }
+
+  /* SLIDE 2 — integración transversal */
+  .s2 { background: var(--azul-suave); }
+  .pullquote {
+    border-left: 4px solid var(--azul); padding: 1rem 1.5rem;
+    background: var(--blanco); border-radius: 0 14px 14px 0; margin: 1.25rem 0;
+  }
+  .pullquote p { font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--marino); line-height: 1.5; font-style: italic; }
+  .key-ideas { display: flex; flex-direction: column; gap: 12px; margin-top: 0.5rem; }
+  .key-item {
+    background: var(--blanco); border: 1.5px solid var(--celeste);
+    border-radius: 14px; padding: 1rem 1.25rem;
+    display: flex; align-items: flex-start; gap: 14px; transition: all 0.2s;
+  }
+  .key-item:hover { border-color: var(--azul); }
+  .key-bullet {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    transition: all 0.2s;
+  }
+  .key-item:hover .key-bullet { background: var(--azul); border-color: var(--azul); }
+  .key-title { font-weight: 700; color: var(--marino); font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .key-desc { font-size: 0.88rem; line-height: 1.65; color: var(--texto); }
+
+  /* CIERRE */
+  .s3 { background: var(--blanco); }
+  .s3 .slide-inner { align-items: center; text-align: center; }
+  .cierre-deco { width: 56px; height: 4px; background: var(--azul); border-radius: 2px; margin: 0 auto 2.5rem; }
+  .cierre-quote { font-family: 'DM Serif Display', serif; font-size: clamp(1.4rem,3.2vw,2.2rem); color: var(--marino); max-width: 680px; line-height: 1.35; margin-bottom: 1.5rem; }
+  .cierre-quote em { color: var(--azul); font-style: italic; }
+  .cierre-sub { font-size: 1rem; color: var(--texto); max-width: 480px; line-height: 1.75; margin-bottom: 2.5rem; }
+  .cierre-restart {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--azul-suave); border: 1.5px solid var(--celeste);
+    color: var(--marino); font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600; padding: 10px 24px;
+    border-radius: 100px; cursor: pointer; transition: all 0.2s;
+  }
+  .cierre-restart:hover { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+  @media(max-width:640px){
+    .slide-inner { padding: 2rem 1.5rem 5rem; }
+    .nav-bar { padding: 0.75rem 1rem; }
+    .nav-btn { min-width: 80px; padding: 8px 14px; font-size: 0.8rem; }
+    .slide-title-nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="prog-bar" id="progBar"></div>
+<div class="slides-wrapper">
+<div class="slides-track" id="slidesTrack">
+
+<!-- PORTADA -->
+<div class="slide s0">
+  <div class="slide-inner">
+    <div class="portada-tag">Ciudadanía Digital · Módulo de Lectura</div>
+    <h1 class="portada-title">Proyecciones hacia la <em>práctica docente</em></h1>
+    <p class="portada-sub">La ciudadanía digital y la inteligencia artificial atraviesan todos los niveles educativos. Este módulo propone pensar cómo integrarlas de manera transversal y sostenida en la práctica de aula.</p>
+    <div class="portada-toc">
+      <button class="toc-item" onclick="goTo(1)"><span class="toc-num">1</span><span class="toc-text">Propuestas por nivel: primaria y secundaria</span></button>
+      <button class="toc-item" onclick="goTo(2)"><span class="toc-num">2</span><span class="toc-text">Integración transversal y rol docente</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 1: NIVELES -->
+<div class="slide s1">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 1</div>
+    <h2 class="slide-title">Propuestas por <em>nivel educativo</em></h2>
+    <p class="body-text">La ciudadanía digital puede trabajarse en todos los niveles, adaptando los contenidos y las propuestas a las características y posibilidades de cada etapa. Resulta fundamental que estas temáticas no aparezcan como contenidos aislados u ocasionales.</p>
+    <div class="levels-grid">
+      <div class="level-block">
+        <div class="level-header primaria">
+          <div class="level-icon">🏫</div>
+          <div class="level-title">Nivel Primario</div>
+        </div>
+        <div class="level-body">
+          <div class="level-item"><div class="level-dot">·</div>Cuidado de información personal</div>
+          <div class="level-item"><div class="level-dot">·</div>Convivencia digital</div>
+          <div class="level-item"><div class="level-dot">·</div>Análisis de imágenes</div>
+          <div class="level-item"><div class="level-dot">·</div>Reconocimiento de noticias falsas</div>
+          <div class="level-item"><div class="level-dot">·</div>Uso responsable de tecnologías</div>
+        </div>
+      </div>
+      <div class="level-block">
+        <div class="level-header secundaria">
+          <div class="level-icon">📚</div>
+          <div class="level-title">Nivel Secundario</div>
+        </div>
+        <div class="level-body">
+          <div class="level-item"><div class="level-dot">·</div>Algoritmos y redes sociales</div>
+          <div class="level-item"><div class="level-dot">·</div>Ética digital</div>
+          <div class="level-item"><div class="level-dot">·</div>Inteligencia artificial</div>
+          <div class="level-item"><div class="level-dot">·</div>Discursos de odio</div>
+          <div class="level-item"><div class="level-dot">·</div>Derechos digitales</div>
+          <div class="level-item"><div class="level-dot">·</div>Análisis crítico de medios</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: INTEGRACIÓN Y ROL DOCENTE -->
+<div class="slide s2">
+  <div class="slide-inner">
+    <div class="slide-label">Capítulo 2</div>
+    <h2 class="slide-title">Integración <em>transversal</em> y rol docente</h2>
+    <p class="body-text">Resulta importante que estas propuestas no aparezcan de manera aislada como contenidos ocasionales. La ciudadanía digital necesita integrarse a proyectos pedagógicos sostenidos y contextualizados.</p>
+    <div class="pullquote">
+      <p>Las y los docentes cumplen un papel fundamental en la construcción de prácticas digitales responsables y críticas.</p>
+    </div>
+    <div class="key-ideas">
+      <div class="key-item">
+        <div class="key-bullet">🔗</div>
+        <div class="key-body">
+          <div class="key-title">Transversalidad, no compartimentación</div>
+          <div class="key-desc">La ciudadanía digital no es un tema para una materia específica. Puede integrarse en Lengua, Ciencias Sociales, Tecnología, Formación Ética o en proyectos interdisciplinarios.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">📅</div>
+        <div class="key-body">
+          <div class="key-title">Proyectos sostenidos en el tiempo</div>
+          <div class="key-desc">Una clase aislada sobre fake news o privacidad tiene poco impacto. Los aprendizajes se consolidan cuando se retoman, profundizan y conectan con situaciones reales a lo largo del año.</div>
+        </div>
+      </div>
+      <div class="key-item">
+        <div class="key-bullet">🌍</div>
+        <div class="key-body">
+          <div class="key-title">Contextualización en la realidad del aula</div>
+          <div class="key-desc">Las propuestas más efectivas parten de situaciones cercanas a los estudiantes: grupos de WhatsApp, redes que usan, noticias que circulan, conflictos digitales que les ocurren.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CIERRE -->
+<div class="slide s3">
+  <div class="slide-inner">
+    <div class="cierre-deco"></div>
+    <p class="cierre-quote">La ciudadanía digital necesita integrarse a proyectos pedagógicos <em>sostenidos y contextualizados</em>, no aparecer como un contenido aislado u ocasional.</p>
+    <p class="cierre-sub">Las y los docentes tienen un papel clave en la construcción de prácticas digitales responsables, críticas y democráticas en todos los niveles educativos.</p>
+    <button class="cierre-restart" onclick="goTo(0)">↩ Volver al inicio</button>
+  </div>
+</div>
+
+</div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn" id="btnPrev" onclick="prevSlide()" disabled><span>←</span> Anterior</button>
+  <div class="nav-center">
+    <div class="slide-title-nav" id="navTitle">Portada</div>
+    <div class="dots" id="dotsContainer"></div>
+  </div>
+  <button class="nav-btn" id="btnNext" onclick="nextSlide()">Siguiente <span>→</span></button>
+</nav>
+
+<script>
+const TITLES = ['Portada','Propuestas por nivel','Integración y rol docente','Cierre'];
+const track = document.getElementById('slidesTrack');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const navTitle = document.getElementById('navTitle');
+const dotsContainer = document.getElementById('dotsContainer');
+const progBar = document.getElementById('progBar');
+let current = 0; const total = TITLES.length;
+
+TITLES.forEach((_,i) => {
+  const d = document.createElement('button');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsContainer.appendChild(d);
+});
+function updateUI() {
+  track.style.transform = `translateX(-${current*100}%)`;
+  btnPrev.disabled = current===0; btnNext.disabled = current===total-1;
+  navTitle.textContent = TITLES[current];
+  document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active',i===current));
+  progBar.style.width = ((current/(total-1))*100)+'%';
+  document.querySelectorAll('.slide')[current].scrollTop = 0;
+}
+function goTo(n){ current=Math.max(0,Math.min(total-1,n)); updateUI(); }
+function nextSlide(){ goTo(current+1); }
+function prevSlide(){ goTo(current-1); }
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevSlide();
+});
+updateUI();
+</script>
+</body>
+</html>
